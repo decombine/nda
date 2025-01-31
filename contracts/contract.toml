@@ -1,0 +1,63 @@
+name = "nda"
+version = "0.0.1"
+
+[text]
+  url = "https://github.com/decombine/ndatext/index.html"
+
+[source]
+  url = "https://github.com/decombine/nda"
+  branch = "main"
+  path = "contract.json"
+
+[policy]
+  branch = "main"
+  directory = "/policies"
+  url = "https://github.com/decombine/nda"
+
+[state]
+  initial = "Draft"
+  url = "https://github.com/decombine/nda"
+
+  [[state.states]]
+    name = "Draft"
+    [state.states.entry]
+      actionType = "KubernetesAction"
+
+      [[state.states.entry.kubernetesAction]]
+        Name = ""
+        Namespace = "default"
+        [state.states.entry.kubernetesAction.kustomizationSpec]
+          Path = "contracts/workloads/draft"
+          Prune = true
+          NamePrefix = "draft-"
+          NameSuffix = ""
+          ServiceAccountName = ""
+          Suspend = false
+          TargetNamespace = ""
+          Force = false
+          Wait = false
+          [state.states.entry.kubernetesAction.kustomizationSpec.Interval]
+            Duration = "0s"
+          [state.states.entry.kubernetesAction.kustomizationSpec.SourceRef]
+            APIVersion = ""
+            Kind = ""
+            Name = ""
+            Namespace = ""
+    [state.states.exit]
+      actionType = ""
+
+    [[state.states.transitions]]
+      name = "Signing"
+      to = "In Process"
+      from = "Draft"
+      on = "com.decombine.signature.sign"
+
+      [[state.states.transitions.conditions]]
+        name = "data.signature.validated"
+        value = "true"
+
+    [[state.states.transitions]]
+      name = "Expired"
+      to = "Expired"
+      from = "Draft"
+      on = "com.decombine.contract.expirationReached"

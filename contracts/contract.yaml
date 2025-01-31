@@ -1,0 +1,47 @@
+name: nda
+version: 0.0.1
+text:
+  url: https://github.com/decombine/ndatext/index.html
+source:
+  url: https://github.com/decombine/nda
+  branch: main
+  path: contract.json
+policy:
+  branch: main
+  directory: /policies
+  url: https://github.com/decombine/nda
+state:
+  initial: Draft
+  url: https://github.com/decombine/nda
+  states:
+  - name: Draft
+    entry:
+      actionType: KubernetesAction
+      kubernetesAction:
+      - namespace: default
+        kustomizationSpec:
+          interval:
+            duration: 0s
+          path: contracts/workloads/draft
+          prune: true
+          namePrefix: draft-
+          sourceRef:
+            kind: ""
+            name: ""
+    exit:
+      actionType: ""
+      kubernetesAction: []
+    variables: {}
+    transitions:
+    - name: Signing
+      to: In Process
+      from: Draft
+      "on": com.decombine.signature.sign
+      conditions:
+      - name: data.signature.validated
+        value: "true"
+    - name: Expired
+      to: Expired
+      from: Draft
+      "on": com.decombine.contract.expirationReached
+      conditions: []
