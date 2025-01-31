@@ -2,7 +2,7 @@
   "name": "nda",
   "version": "0.0.1",
   "text": {
-    "url": "https://github.com/decombine/ndatext/index.html"
+    "url": "https://github.com/decombine/nda/text/index.html"
   },
   "source": {
     "url": "https://github.com/decombine/nda",
@@ -26,8 +26,8 @@
             {
               "namespace": "default",
               "kustomizationSpec": {
-                "interval": "0s",
-                "path": "contracts/workloads/draft",
+                "interval": "10m",
+                "path": "actions/draft/kustomization.yaml",
                 "prune": true,
                 "namePrefix": "draft-",
                 "sourceRef": {
